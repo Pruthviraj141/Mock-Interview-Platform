@@ -88,3 +88,42 @@ async def test_webhook_idempotency(async_client):
                                    headers={"X-Razorpay-Signature": signature})
     assert resp2.status_code == 200
     assert resp2.json()["status"] == "ok"
+
+@pytest.mark.asyncio
+async def test_voice_session_and_turn(async_client):
+    # Setup - need to get auth token
+    resp = await async_client.post("/api/v1/auth/signup", json={
+        "name": "Voice User",
+        "email": "voice@test.com",
+        "password": "pass",
+        "dpdp_consent": True
+    })
+    token = resp.json().get("access_token")
+    if not token:
+        resp = await async_client.post("/api/v1/auth/login", json={"email": "voice@test.com", "password": "pass"})
+        token = resp.json()["access_token"]
+        
+    headers = {"Authorization": f"Bearer {token}"}
+    
+    # 1. Create session
+    resp1 = await async_client.post("/api/v1/voice/session", json={
+        "company_id": "google",
+        "role": "swe"
+    }, headers=headers)
+    assert resp1.status_code == 200
+    data = resp1.json()
+    assert "session_id" in data
+    assert "token" in data
+    session_id = data["session_id"]
+    
+    # 2. Save turn
+    resp2 = await async_client.post(f"/api/v1/voice/session/{session_id}/turn", json={
+        "speaker": "student",
+        "text": "Hello, I am ready.",
+        "started_at": "2023-10-01T12:00:00Z",
+        "ended_at": "2023-10-01T12:00:05Z",
+        "was_interrupted": False
+    }, headers=headers)
+    assert resp2.status_code == 200
+    assert resp2.json()["status"] == "ok"
+

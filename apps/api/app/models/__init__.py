@@ -5,3 +5,4 @@ from app.models.consent import Consent
 from app.models.subscription import Subscription
 from app.models.audit_log import AuditLog
 from app.models.placeholders import Resume, InterviewSession
+from app.models.interview_turn import InterviewTurn

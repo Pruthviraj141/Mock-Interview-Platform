@@ -13,3 +13,4 @@ slowapi
 pytest
 httpx
 pytest-asyncio
+google-auth
