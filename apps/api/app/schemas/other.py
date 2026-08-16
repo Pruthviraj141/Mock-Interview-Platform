@@ -24,3 +24,15 @@ class AdminCreate(BaseModel):
     email: str
     name: str
     password: str
+
+class ProviderSettingsUpdate(BaseModel):
+    provider_preference: Optional[str] = None
+    provider_model_preference: Optional[str] = None
+    api_key: Optional[str] = None
+
+class ProviderSettingsResponse(BaseModel):
+    provider_preference: Optional[str]
+    provider_model_preference: Optional[str]
+    has_api_key: bool
+    usage_allowance: int
+    usage_consumed: int

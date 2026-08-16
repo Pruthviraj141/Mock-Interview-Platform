@@ -9,8 +9,12 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.v1.auth import router as auth_router
 from app.api.v1.me import router as me_router, consents_router
-from app.api.v1.billing_admin import billing_router, admin_router, college_router
+from app.api.v1.billing_admin import billing_router, admin_router
+from app.api.v1.college import router as college_router
 from app.api.v1.voice import router as voice_router
+from app.api.v1.resume import router as resume_router
+from app.api.v1.companies import router as companies_router
+from app.api.v1.evaluation import router as evaluation_router
 
 limiter = Limiter(key_func=get_remote_address)
 
@@ -57,6 +61,9 @@ api_v1.include_router(billing_router)
 api_v1.include_router(admin_router)
 api_v1.include_router(college_router)
 api_v1.include_router(voice_router, prefix="/voice", tags=["voice"])
+api_v1.include_router(resume_router)
+api_v1.include_router(companies_router, prefix="/companies", tags=["companies"])
+api_v1.include_router(evaluation_router)
 
 # Apply rate limiting to auth routes
 for route in auth_router.routes:

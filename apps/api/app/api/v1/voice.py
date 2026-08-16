@@ -10,6 +10,8 @@ import os
 import datetime
 from pydantic import BaseModel
 import logging
+from app.core.ai_gateway import AIGateway
+from app.core.security import decrypt_api_key
 
 try:
     import google.auth
@@ -60,6 +62,24 @@ async def create_voice_session(
     )
     db.add(new_session)
     await db.commit()
+    
+    # Proactive BYOK model check (Phase 7 Addendum)
+    if current_user.provider_preference and current_user.provider_model_preference and current_user.provider_model_preference != "default":
+        if current_user.encrypted_api_key:
+            api_key = decrypt_api_key(current_user.encrypted_api_key)
+            gateway = AIGateway(
+                user_provider_pref=current_user.provider_preference,
+                user_model_pref=current_user.provider_model_preference,
+                user_api_key=api_key
+            )
+            provider = gateway.providers.get(current_user.provider_preference)
+            if provider:
+                models = await provider.get_available_models()
+                if models and current_user.provider_model_preference not in models:
+                    raise HTTPException(
+                        status_code=400, 
+                        detail="Your previously selected model is no longer available. Please select a current one in Settings."
+                    )
     
     token = get_ephemeral_token()
     

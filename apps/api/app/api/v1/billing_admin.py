@@ -86,12 +86,4 @@ async def create_org_admin(org_id: str, admin_in: AdminCreate, db: AsyncSession 
     await db.commit()
     return {"message": "Admin created"}
 
-college_router = APIRouter(prefix="/college", tags=["college"])
 
-@college_router.get("/students")
-async def get_students(db: AsyncSession = Depends(get_db), current_user: User = Depends(require_role(["college_admin", "super_admin"]))):
-    # Returns mock payload with role gate enforced
-    return [
-        {"id": "s1", "name": "Alice", "status": "active"},
-        {"id": "s2", "name": "Bob", "status": "active"}
-    ]
