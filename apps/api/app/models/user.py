@@ -1,6 +1,6 @@
 import uuid
 import datetime
-from sqlalchemy import Column, String, ForeignKey, DateTime, Boolean, Enum
+from sqlalchemy import Column, String, ForeignKey, DateTime, Boolean, Enum, Integer
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 import enum
@@ -26,6 +26,15 @@ class User(Base):
     auth_provider_id = Column(String, nullable=True)
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
     status = Column(String, default="active")
+    opt_in_leaderboard = Column(Boolean, default=False)
+    
+    # Phase 7: AI Provider Gateway & BYOK
+    provider_preference = Column(String, nullable=True) # e.g. "openai", "groq" (if None, use automatic free tier)
+    provider_model_preference = Column(String, nullable=True) # e.g. "gpt-4o"
+    encrypted_api_key = Column(String, nullable=True)
+    
+    usage_allowance = Column(Integer, default=50000) # Basic token allowance for free tier
+    usage_consumed = Column(Integer, default=0)
 
     memberships = relationship("Membership", back_populates="user")
     organization = relationship("Organization", back_populates="users")
