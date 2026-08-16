@@ -14,12 +14,22 @@ export function useCompanies() {
   });
 }
 
+import { fetchWithAuth } from '@/lib/api';
+
 export function useDashboardData() {
   return useQuery({
     queryKey: ["dashboardData"],
     queryFn: async () => {
-      await delay(600);
-      return MOCK_DASHBOARD_DATA;
+      return await fetchWithAuth("/me/dashboard");
+    }
+  });
+}
+
+export function useHistory() {
+  return useQuery({
+    queryKey: ["history"],
+    queryFn: async () => {
+      return await fetchWithAuth("/me/history");
     }
   });
 }
