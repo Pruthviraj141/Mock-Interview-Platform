@@ -14,3 +14,13 @@ pytest
 httpx
 pytest-asyncio
 google-auth
+langgraph
+langchain-core
+langgraph-checkpoint-sqlite
+google-genai
+pdfplumber
+python-docx
+qdrant-client
+fpdf2
+duckduckgo-search
+beautifulsoup4
