@@ -24,3 +24,30 @@ def create_access_token(subject: Union[str, Any], expires_delta: timedelta = Non
     to_encode = {"exp": expire, "sub": str(subject)}
     encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
     return encoded_jwt
+
+from cryptography.fernet import Fernet
+import logging
+
+logger = logging.getLogger(__name__)
+
+# Master key for DB encryption
+_ENCRYPTION_KEY = os.environ.get("MASTER_ENCRYPTION_KEY", Fernet.generate_key().decode('utf-8'))
+_fernet = Fernet(_ENCRYPTION_KEY.encode('utf-8'))
+
+def encrypt_api_key(api_key: str) -> str:
+    if not api_key:
+        return ""
+    try:
+        return _fernet.encrypt(api_key.encode('utf-8')).decode('utf-8')
+    except Exception as e:
+        logger.error(f"Failed to encrypt API key: {e}")
+        return ""
+
+def decrypt_api_key(encrypted_key: str) -> str:
+    if not encrypted_key:
+        return ""
+    try:
+        return _fernet.decrypt(encrypted_key.encode('utf-8')).decode('utf-8')
+    except Exception as e:
+        logger.error(f"Failed to decrypt API key: {e}")
+        return ""
